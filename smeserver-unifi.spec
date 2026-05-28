@@ -18,6 +18,7 @@ BuildRequires: smeserver-devtools >= 1.13.1-03
 Requires: smeserver-release >= 10.0
 Requires: mongodb-org >= 4.4
 Requires: java-21-openjdk
+# if changing that also update root/sbin/systemd/unifi
 
 %description
 Integration package for Ubiquiti Unifi controller on Koozali SME Server.
@@ -58,7 +59,7 @@ rm -rf $RPM_BUILD_ROOT
 %changelog
 * Wed May 27 2026 Jean-Philippe Pialasse <jpp@koozali.org> 5.6.30-8.sme
 - upgrade for SME11 [SME: 13525]
-  needs java 17; needs mongodb 4.4 or better (AVX support for 5.0+)
+  needs java 21; needs mongodb 4.4 or better (AVX support for 5.0+)
   update service file
   default to unifi controller 10.1.89
 
