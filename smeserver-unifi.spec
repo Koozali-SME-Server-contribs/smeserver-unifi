@@ -5,7 +5,7 @@
 Summary: smeserver-unifi
 %define name smeserver-unifi
 %define version 5.6.30
-%define release 7
+%define release 8
 Name: %{name}
 Version: %{version}
 Release: %{installer}.%{release}%{?dist}
@@ -16,13 +16,8 @@ BuildRoot: /var/tmp/%{name}-%{version}-%{release}-buildroot
 BuildArch: noarch
 BuildRequires: smeserver-devtools >= 1.13.1-03
 Requires: smeserver-release >= 10.0
-Requires: mongodb-org >= 3.6
-#Requires: redhat-lsb
-#Requires: scl-utils
-#Requires: rh-mongodb34-runtime
-#Requires: rh-mongodb34-mongodb-server
-#Requires: rh-mongodb34-mongodb
-Requires: java-1.8.0-openjdk
+Requires: mongodb-org >= 4.4
+Requires: java-21-openjdk
 
 %description
 Integration package for Ubiquiti Unifi controller on Koozali SME Server.
@@ -43,6 +38,7 @@ echo %{installer} > root/etc/e-smith/db/configuration/defaults/unifi/VersionToIn
 	--dir /opt/UniFi 'attr(660,ubnt,ubnt)' \
 	--dir /opt/UniFi_bak 'attr(660,ubnt,ubnt)' \
 	--file /sbin/e-smith/systemd/unifi 'attr(755,root,root)' \
+        --file /sbin/e-smith/systemd/unifi-nag 'attr(755,root,root)' \
 	> %{name}-%{version}-filelist
 
 %files -f %{name}-%{version}-filelist
@@ -57,7 +53,15 @@ rm -rf $RPM_BUILD_ROOT
 
 %post
 
+# 10.1.89 java21 min
+# 10.0.162 java 17 ok
 %changelog
+* Wed May 27 2026 Jean-Philippe Pialasse <jpp@koozali.org> 5.6.30-8.sme
+- upgrade for SME11 [SME: 13525]
+  needs java 17; needs mongodb 4.4 or better (AVX support for 5.0+)
+  update service file
+  default to unifi controller 10.1.89
+
 * Sun Sep 08 2024 fix-e-smith-pkg.sh by Trevor Batley <trevor@batley.id.au> 5.6.30-7.sme
 - Fix e-smith references in smeserver-unifi [SME: 12732]
 

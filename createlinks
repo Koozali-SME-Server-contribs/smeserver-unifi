@@ -26,12 +26,13 @@ event_actions($event, qw(
    systemd-reload  89
 ));
 
-#event_templates($event, qw(
-#/etc/httpd/conf/httpd.conf
-#));
+event_templates($event, qw(
+/etc/rsyslog.con
+));
 
 event_services($event, qw(
     unifi restart
+    rsyslog restart
 ));
 
 use esmith::Build::Backup qw(:all);

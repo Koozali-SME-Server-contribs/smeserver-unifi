@@ -7,16 +7,44 @@ Description=Ubiquiti UniFi Controller
 After=syslog.target network.target
 
 [Service]
-ExecStartPre=-/usr/sbin/e-smith/service-status unifi
-ExecStartPre=/usr//sbin/e-smith/systemd/unifi
-ExecStart=/usr/bin/java -Xmx1024M -jar /opt/UniFi/lib/ace.jar start
-ExecStop=/usr/bin/java -jar /opt/UniFi/lib/ace.jar stop
-Type=simple
 User=ubnt
-PermissionsStartOnly=true
-WorkingDirectory=/opt/UniFi
+Restart=always
+TimeoutSec=15min
+KillMode=process
+NotifyAccess=main
+WorkingDirectory=/opt/UniFi/
 SuccessExitStatus=143
-
+RestartPreventExitStatus=2
+Type=notify
+Environment="UNIFI_CORE_ENABLED=false" "UNIFI_MONGODB_SERVICE_ENABLED=false" "UNIFI_JVM_OPTS=-Xmx1024M -XX:+UseParallelGC"
+EnvironmentFile=-/usr/lib/unifi/data/system_env
+EnvironmentFile=-/etc/default/unifi
+#ExecStartPre=/usr/sbin/unifi-network-service-helper init
+#ExecStartPre=+/usr/sbin/unifi-network-service-helper init-uos
+ExecStartPre=-/usr/sbin/e-smith/service-status unifi
+ExecStartPre=/usr/sbin/e-smith/systemd/unifi
+ExecStartPre=/usr/sbin/e-smith/systemd/unifi-nag
+ExecStart=/usr/bin/java \
+    -Dfile.encoding=UTF-8 \
+    -Djava.awt.headless=true \
+    -Dapple.awt.UIElement=true \
+    -Dunifi.core.enabled=${UNIFI_CORE_ENABLED} \
+    -Dunifi.mongodb.service.enabled=${UNIFI_MONGODB_SERVICE_ENABLED} \
+    $UNIFI_JVM_OPTS \
+    -XX:+ExitOnOutOfMemoryError \
+    -XX:+CrashOnOutOfMemoryError \
+    -XX:ErrorFile=/opt/UniFi/logs/unifi_crash.log \
+    -Xlog:gc:logs/gc.log:time:filecount=2,filesize=5M \
+    --add-opens java.base/java.lang=ALL-UNNAMED \
+    --add-opens java.base/java.time=ALL-UNNAMED \
+    --add-opens java.base/sun.security.util=ALL-UNNAMED \
+    --add-opens java.base/java.io=ALL-UNNAMED \
+    --add-opens java.rmi/sun.rmi.transport=ALL-UNNAMED \
+    -jar /opt/UniFi/lib/ace.jar start
+ExecStop=/usr/bin/java -jar /opt/UniFi/lib/ace.jar stop
+#ExecStopPost=+/usr/sbin/unifi-network-service-helper cleanup
+PermissionsStartOnly=true
+SyslogIdentifier=unifi
 [Install]
 WantedBy=multi-user.target
 WantedBy=sme-server.target
