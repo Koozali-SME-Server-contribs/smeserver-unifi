@@ -5,7 +5,7 @@
 Summary: smeserver-unifi
 %define name smeserver-unifi
 %define version 5.6.30
-%define release 8
+%define release 9
 Name: %{name}
 Version: %{version}
 Release: %{installer}.%{release}%{?dist}
@@ -57,6 +57,9 @@ rm -rf $RPM_BUILD_ROOT
 # 10.1.89 java21 min
 # 10.0.162 java 17 ok
 %changelog
+* Thu May 28 2026 Jean-Philippe Pialasse <jpp@koozali.org> 5.6.30-9.sme
+- fix missing logs dir
+
 * Wed May 27 2026 Jean-Philippe Pialasse <jpp@koozali.org> 5.6.30-8.sme
 - upgrade for SME11 [SME: 13525]
   needs java 21; needs mongodb 4.4 or better (AVX support for 5.0+)

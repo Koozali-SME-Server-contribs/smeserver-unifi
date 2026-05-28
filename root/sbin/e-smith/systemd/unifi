@@ -51,4 +51,19 @@ if [ "$IS_SUCCESSFUL" = false ]; then
     echo "Error: No valid JDK or JRE path found for Java ${JAVA_VERSION}." >&2
 fi
 
+UNIFI_LOG_DIR="/opt/UniFi/logs"
+UNIFI_USER="ubnt"
+UNIFI_GROUP="ubnt"
+
+# Check if the path is NEITHER a directory (-d) NOR a symbolic link (-L)
+if [ ! -d "$UNIFI_LOG_DIR" ] && [ ! -L "$UNIFI_LOG_DIR" ]; then
+    echo "Path $UNIFI_LOG_DIR is neither a directory nor a symlink. Creating it..."
+    
+    # Create the directory (including parent directories if missing)
+    sudo mkdir -p "$UNIFI_LOG_DIR"
+    
+    # Change ownership to the unifi user and group
+    sudo chown "${UNIFI_USER}:${UNIFI_GROUP}" "$UNIFI_LOG_DIR"
+fi
+
 exit 0
