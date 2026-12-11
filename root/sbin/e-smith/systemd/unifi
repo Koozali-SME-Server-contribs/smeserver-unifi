@@ -26,14 +26,30 @@ fi
 
 # nothing to do with with squidguard
 
-# set java 21 
-JAVA_VERSION="21"
+# set java 
+#JAVA_VERSION="21"
+JAVA_VERSION=$(/usr/sbin/e-smith/config getprop unifi JavaVersion || echo "21")
+
 RPM_JDK_PATH="/usr/lib/jvm/$(rpm -q java-${JAVA_VERSION}-openjdk 2>/dev/null)/bin/java"
 RPM_JRE_PATH="/usr/lib/jvm/$(rpm -q jre-${JAVA_VERSION}-openjdk 2>/dev/null)/bin/java"
+TEMURIN_JDK_RPM="/usr/lib/jvm/$(rpm -q temurin-${JAVA_VERSION}-jdk 2>/dev/null)/bin/java"
+TEMURIN_JRE_RPM="/usr/lib/jvm/$(rpm -q temurin-${JAVA_VERSION}-jre 2>/dev/null)/bin/java"
+
 STATIC_JDK_PATH="/usr/lib/jvm/java-${JAVA_VERSION}-openjdk/bin/java"
 STATIC_JRE_PATH="/usr/lib/jvm/jre-${JAVA_VERSION}-openjdk/bin/java"
+TEMURIN_STATIC_JDK="/usr/lib/jvm/java-${JAVA_VERSION}-temurin-jdk/bin/java"
+TEMURIN_ALT_JDK="/usr/lib/jvm/temurin-${JAVA_VERSION}-jdk/bin/java"
+
 IS_SUCCESSFUL=false
-for target_path in "$RPM_JDK_PATH" "$RPM_JRE_PATH" "$STATIC_JDK_PATH" "$STATIC_JRE_PATH"; do
+for target_path in \
+    "$RPM_JDK_PATH" \
+    "$RPM_JRE_PATH" \
+    "$TEMURIN_JDK_RPM" \
+    "$TEMURIN_JRE_RPM" \
+    "$STATIC_JDK_PATH" \
+    "$STATIC_JRE_PATH" \
+    "$TEMURIN_STATIC_JDK" \
+    "$TEMURIN_ALT_JDK"; do
     # Skip empty or malformed paths if the rpm query failed
     if [[ -z "$target_path" || "$target_path" == "/usr/lib/jvm//bin/java" ]]; then
         continue
